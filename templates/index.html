@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Crop Health Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        .navbar {
+            background: #1b5e20;
+            color: white;
+            padding: 10px 30px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .navbar i {
+            margin-right: 6px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 14px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .navbar a:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        header {
+            background: linear-gradient(90deg, #2e7d32 0%, #4caf50 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            padding: 25px;
+            border-radius: 10px;
+            background: #f9f9f9;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            color: #2e7d32;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .upload-area {
+            border: 2px dashed #4caf50;
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+            margin: 20px 0;
+            background: #f1f8e9;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            background: #e8f5e9;
+            border-color: #2e7d32;
+        }
+        
+        .upload-icon {
+            font-size: 50px;
+            color: #4caf50;
+            margin-bottom: 15px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-label {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin: 10px 0;
+        }
+        
+        .file-label:hover {
+            background: #388e3c;
+        }
+        
+        .file-list {
+            margin-top: 15px;
+            text-align: left;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .file-item {
+            background: #e8f5e9;
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .remove-btn {
+            color: #d32f2f;
+            cursor: pointer;
+        }
+        
+        .btn {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        
+        .btn:hover {
+            background: #1b5e20;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .result-area {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            background: #e8f5e9;
+            display: none;
+        }
+        
+        .error-message {
+            background: #ffebee;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .error-message i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .success-message i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        .report {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .report h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .report-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .report-item {
+            margin-bottom: 10px;
+        }
+        
+        .report-item strong {
+            display: inline-block;
+            width: 150px;
+            color: #555;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-card h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .info-list {
+            list-style-type: none;
+        }
+        
+        .info-list li {
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .pesticide-item {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .pesticide-item:last-child {
+            border-bottom: none;
+        }
+        
+        .batch-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .batch-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .batch-item img {
+            width: 100%;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .status-healthy {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        
+        .status-disease {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .loading-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4caf50;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .top-predictions {
+            margin-top: 15px;
+        }
+        
+        .prediction-item {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .prediction-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <div class="user-info">
+                <span><i class="fas fa-user-circle"></i>{{ username }}</span>
+                {% if session.get('is_admin') %}
+                <a href="{{ url_for('auth.admin') }}"><i class="fas fa-shield-alt"></i> Admin</a>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i>Logout</a>
+            </div>
+        </div>
+        <header>
+            <h1>Advanced Crop Health Analysis</h1>
+            <p class="subtitle">Upload plant images for comprehensive disease detection and management solutions</p>
+        </header>
+        
+        <div class="content">
+            <div class="section">
+                <h2>1. Upload Plant Image</h2>
+                <p>Select an image of a plant for analysis</p>
+                
+                <div class="upload-area" id="single-upload-area">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <p>Drag & drop your image here or click to browse</p>
+                    <input type="file" id="single-file-input" class="file-input" accept="image/*">
+                    <label for="single-file-input" class="file-label">Choose File</label>
+                    <div class="file-list" id="single-file-list"></div>
+                </div>
+                
+                <div class="error-message" id="single-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Prediction failed: Object of type float32 is not JSON serializable</span>
+                </div>
+                
+                <button class="btn" id="analyze-btn"><i class="fas fa-search"></i> Detect Disease & Generate Report</button>
+                
+                <div class="loading" id="single-loading">
+                    <div class="loading-spinner"></div>
+                    <p>Analyzing image...</p>
+                </div>
+                
+                <div class="result-area" id="single-result">
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Analysis completed successfully!</span>
+                    </div>
+                    
+                    <div class="report">
+                        <h3>Detailed Analysis Report</h3>
+                        
+                        <div class="info-card">
+                            <h4>Detection Results</h4>
+                            <div id="detection-results">
+                                <p><strong>Prediction:</strong> <span id="prediction-text">Tomato_Bacterial_spot</span></p>
+                                <p><strong>Confidence:</strong> <span id="confidence-text">87.5%</span></p>
+                                
+                                <div class="top-predictions">
+                                    <h5>Top Predictions:</h5>
+                                    <div id="top-predictions-list">
+                                        <div class="prediction-item">Tomato_Bacterial_spot: 87.5%</div>
+                                        <div class="prediction-item">Tomato_Late_blight: 8.2%</div>
+                                        <div class="prediction-item">Tomato_Septoria_leaf_spot: 4.3%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row" style="display: flex; flex-wrap: wrap; margin: 0 -10px;">
+                            <div class="col" style="flex: 1; min-width: 300px; padding: 0 10px;">
+                                <div class="info-card">
+                                    <h4>Disease Information</h4>
+                                    <div id="disease-info">
+                                        <p><strong>Description:</strong> Bacterial infection causing leaf spots and fruit damage</p>
+                                        <p><strong>Symptoms:</strong> Small water-soaked spots, leaf yellowing, fruit lesions</p>
+                                        <p><strong>Conditions:</strong> Warm, humid conditions with rain</p>
+                                        <p><strong>Impact:</strong> Reduced yield and fruit quality</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="info-card">
+                                    <h4>Weather Conditions</h4>
+                                    <div id="weather-info">
+                                        <p><strong>Temperature:</strong> 28°C</p>
+                                        <p><strong>Humidity:</strong> 75%</p>
+                                        <p><strong>Rainfall:</strong> 5mm</p>
+                                        <p><strong>Wind Speed:</strong> 15 km/h</p>
+                                        <p><strong>Condition:</strong> Partly Cloudy</p>
+                                        <p><strong>Forecast:</strong> Favorable for disease spread</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col" style="flex: 1; min-width: 300px; padding: 0 10px;">
+                                <div class="info-card">
+                                    <h4>Recommended Pesticides</h4>
+                                    <div id="pesticides-info">
+                                        <div class="pesticide-item">
+                                            <strong>Copper hydroxide</strong> (Bactericide) - 3g/liter, Every 7 days
+                                        </div>
+                                        <div class="pesticide-item">
+                                            <strong>Bacillus subtilis</strong> (Biological control) - 5g/liter, Every 10 days
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="info-card">
+                                    <h4>Management Strategy</h4>
+                                    <ul class="info-list" id="management-info">
+                                        <li>Remove infected plant material</li>
+                                        <li>Use drip irrigation to avoid leaf wetness</li>
+                                        <li>Apply copper-based sprays preventatively</li>
+                                        <li>Practice strict sanitation</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="info-card">
+                                    <h4>Prevention Tips</h4>
+                                    <ul class="info-list" id="prevention-info">
+                                        <li>Practice crop rotation (3-4 year cycle)</li>
+                                        <li>Use certified disease-free seeds</li>
+                                        <li>Maintain proper plant spacing</li>
+                                        <li>Water early in the day</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>2. Batch Analysis</h2>
+                <p>Select multiple plant images for analysis</p>
+                
+                <div class="upload-area" id="batch-upload-area">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <p>Drag & drop multiple images here or click to browse</p>
+                    <input type="file" id="batch-file-input" class="file-input" accept="image/*" multiple>
+                    <label for="batch-file-input" class="file-label">Choose Files</label>
+                    <div class="file-list" id="batch-file-list"></div>
+                </div>
+                
+                <button class="btn" id="analyze-batch-btn"><i class="fas fa-tasks"></i> Analyze Multiple Images</button>
+                
+                <div class="loading" id="batch-loading">
+                    <div class="loading-spinner"></div>
+                    <p>Analyzing images... This may take a few moments.</p>
+                </div>
+                
+                <div class="result-area" id="batch-result">
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Batch analysis completed successfully!</span>
+                    </div>
+                    
+                    <div class="batch-results" id="batch-results-container">
+                        <!-- Results will be inserted here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Advanced Crop Health Analysis Tool &copy; 2023 | Plant Disease Detection System</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Single file upload
+            const singleFileInput = document.getElementById('single-file-input');
+            const singleFileList = document.getElementById('single-file-list');
+            const singleError = document.getElementById('single-error');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const singleLoading = document.getElementById('single-loading');
+            const singleResult = document.getElementById('single-result');
+            
+            // Batch file upload
+            const batchFileInput = document.getElementById('batch-file-input');
+            const batchFileList = document.getElementById('batch-file-list');
+            const analyzeBatchBtn = document.getElementById('analyze-batch-btn');
+            const batchLoading = document.getElementById('batch-loading');
+            const batchResult = document.getElementById('batch-result');
+            const batchResultsContainer = document.getElementById('batch-results-container');
+            
+            // Hide error messages initially
+            singleError.style.display = 'none';
+            
+            // Handle single file selection
+            singleFileInput.addEventListener('change', function() {
+                handleFileSelection(this.files, singleFileList);
+                singleError.style.display = 'none';
+            });
+            
+            // Handle batch file selection
+            batchFileInput.addEventListener('change', function() {
+                handleBatchFileSelection(this.files, batchFileList);
+            });
+            
+            // Analyze single image
+            analyzeBtn.addEventListener('click', function() {
+                if (singleFileList.children.length === 0) {
+                    singleError.textContent = 'Please select an image first';
+                    singleError.style.display = 'flex';
+                    return;
+                }
+                
+                singleLoading.style.display = 'block';
+                singleResult.style.display = 'none';
+                singleError.style.display = 'none';
+                
+                // Simulate analysis process
+                setTimeout(function() {
+                    singleLoading.style.display = 'none';
+                    
+                    // Simulate random success/error
+                    if (Math.random() > 0.3) {
+                        // Generate random report data
+                        updateReportData();
+                        singleResult.style.display = 'block';
+                    } else {
+                        singleError.style.display = 'flex';
+                    }
+                }, 2000);
+            });
+            
+            // Analyze batch images
+            analyzeBatchBtn.addEventListener('click', function() {
+                if (batchFileList.children.length === 0) {
+                    alert('Please select at least one image for batch analysis');
+                    return;
+                }
+                
+                batchLoading.style.display = 'block';
+                batchResult.style.display = 'none';
+                
+                // Simulate analysis process
+                setTimeout(function() {
+                    batchLoading.style.display = 'none';
+                    generateBatchResults();
+                    batchResult.style.display = 'block';
+                }, 3000);
+            });
+            
+            // Drag and drop functionality
+            const uploadAreas = document.querySelectorAll('.upload-area');
+            uploadAreas.forEach(area => {
+                area.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.style.background = '#e8f5e9';
+                    this.style.borderColor = '#2e7d32';
+                });
+                
+                area.addEventListener('dragleave', function() {
+                    this.style.background = '#f1f8e9';
+                    this.style.borderColor = '#4caf50';
+                });
+                
+                area.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.background = '#f1f8e9';
+                    this.style.borderColor = '#4caf50';
+                    
+                    const files = e.dataTransfer.files;
+                    if (this.id === 'single-upload-area') {
+                        handleFileSelection(files, singleFileList);
+                        singleError.style.display = 'none';
+                    } else {
+                        handleBatchFileSelection(files, batchFileList);
+                    }
+                });
+            });
+            
+            // Handle file selection for single upload
+            function handleFileSelection(files, fileList) {
+                fileList.innerHTML = '';
+                
+                if (files.length > 0) {
+                    const file = files[0];
+                    if (file.type.startsWith('image/')) {
+                        const fileItem = document.createElement('div');
+                        fileItem.className = 'file-item';
+                        fileItem.innerHTML = `
+                            <span>${file.name}</span>
+                            <span class="remove-btn"><i class="fas fa-times"></i></span>
+                        `;
+                        fileList.appendChild(fileItem);
+                        
+                        // Add remove functionality
+                        const removeBtn = fileItem.querySelector('.remove-btn');
+                        removeBtn.addEventListener('click', function() {
+                            fileList.removeChild(fileItem);
+                            singleError.style.display = 'none';
+                        });
+                    } else {
+                        singleError.textContent = 'Please select a valid image file';
+                        singleError.style.display = 'flex';
+                    }
+                }
+            }
+            
+            // Handle file selection for batch upload
+            function handleBatchFileSelection(files, fileList) {
+                // Clear existing files if needed
+                if (fileList.children.length > 0 && 
+                    !confirm('This will replace current files. Continue?')) {
+                    return;
+                }
+                
+                fileList.innerHTML = '';
+                
+                for (let i = 0; i < Math.min(files.length, 6); i++) {
+                    const file = files[i];
+                    if (file.type.startsWith('image/')) {
+                        const fileItem = document.createElement('div');
+                        fileItem.className = 'file-item';
+                        fileItem.innerHTML = `
+                            <span>${file.name}</span>
+                            <span class="remove-btn"><i class="fas fa-times"></i></span>
+                        `;
+                        fileList.appendChild(fileItem);
+                        
+                        // Add remove functionality
+                        const removeBtn = fileItem.querySelector('.remove-btn');
+                        removeBtn.addEventListener('click', function() {
+                            fileList.removeChild(fileItem);
+                        });
+                    }
+                }
+                
+                if (files.length > 6) {
+                    const message = document.createElement('div');
+                    message.className = 'file-item';
+                    message.innerHTML = `<span>... and ${files.length - 6} more files</span>`;
+                    fileList.appendChild(message);
+                }
+            }
+            
+            // Generate random report data
+            function updateReportData() {
+                const plants = ['Tomato', 'Corn', 'Potato', 'Wheat', 'Rice'];
+                const diseases = ['Tomato_Bacterial_spot', 'Tomato_Late_blight', 'Tomato_Septoria_leaf_spot', 'Potato_Early_blight', 'Potato_Late_blight'];
+                const diseaseNames = {
+                    'Tomato_Bacterial_spot': 'Tomato Bacterial Spot',
+                    'Tomato_Late_blight': 'Tomato Late Blight',
+                    'Tomato_Septoria_leaf_spot': 'Tomato Septoria Leaf Spot',
+                    'Potato_Early_blight': 'Potato Early Blight',
+                    'Potato_Late_blight': 'Potato Late Blight'
+                };
+                const diseaseInfo = {
+                    'Tomato_Bacterial_spot': {
+                        'description': 'Bacterial infection causing leaf spots and fruit damage',
+                        'symptoms': 'Small water-soaked spots, leaf yellowing, fruit lesions',
+                        'conditions': 'Warm, humid conditions with rain',
+                        'impact': 'Reduced yield and fruit quality'
+                    },
+                    'Tomato_Late_blight': {
+                        'description': 'Devastating fungal disease affecting leaves and fruits',
+                        'symptoms': 'Water-soaked lesions, white mold, rapid plant death',
+                        'conditions': 'Cool, wet weather (10-24°C), high humidity',
+                        'impact': 'Complete crop loss possible if untreated'
+                    },
+                    'Tomato_Septoria_leaf_spot': {
+                        'description': 'Fungal disease causing circular spots with gray centers',
+                        'symptoms': 'Circular spots with dark borders, yellowing leaves',
+                        'conditions': 'Warm, humid weather with prolonged leaf wetness',
+                        'impact': 'Reduced photosynthesis and yield'
+                    },
+                    'Potato_Early_blight': {
+                        'description': 'Common fungal disease in potato crops',
+                        'symptoms': 'Dark spots with target pattern, yellow leaves',
+                        'conditions': 'Warm temperatures with alternating wet/dry periods',
+                        'impact': 'Reduced tuber size and quantity'
+                    },
+                    'Potato_Late_blight': {
+                        'description': 'Serious disease that caused Irish Potato Famine',
+                        'symptoms': 'Water-soaked lesions, rapid spreading, foul odor',
+                        'conditions': 'Cool, moist weather (7-21°C)',
+                        'impact': 'Complete destruction of crop possible'
+                    }
+                };
+                const pesticides = {
+                    'Tomato_Bacterial_spot': [
+                        {'name': 'Copper hydroxide', 'type': 'Bactericide', 'dosage': '3g/liter', 'frequency': 'Every 7 days'},
+                        {'name': 'Bacillus subtilis', 'type': 'Biological control', 'dosage': '5g/liter', 'frequency': 'Every 10 days'}
+                    ],
+                    'Tomato_Late_blight': [
+                        {'name': 'Metalaxyl', 'type': 'Systemic Fungicide', 'dosage': '1.5g/liter', 'frequency': 'Every 5-7 days'},
+                        {'name': 'Copper hydroxide', 'type': 'Protective Fungicide', 'dosage': '3g/liter', 'frequency': 'Weekly'}
+                    ],
+                    'Tomato_Septoria_leaf_spot': [
+                        {'name': 'Chlorothalonil', 'type': 'Fungicide', 'dosage': '2ml/liter', 'frequency': 'Every 7-10 days'},
+                        {'name': 'Mancozeb', 'type': 'Fungicide', 'dosage': '2.5g/liter', 'frequency': 'Every 10 days'}
+                    ],
+                    'Potato_Early_blight': [
+                        {'name': 'Azoxystrobin', 'type': 'Fungicide', 'dosage': '0.8ml/liter', 'frequency': 'Every 14 days'},
+                        {'name': 'Pyraclostrobin', 'type': 'Fungicide', 'dosage': '1ml/liter', 'frequency': 'Every 10 days'}
+                    ],
+                    'Potato_Late_blight': [
+                        {'name': 'Dimethomorph', 'type': 'Systemic Fungicide', 'dosage': '0.6g/liter', 'frequency': 'Every 7 days'},
+                        {'name': 'Famoxadone', 'type': 'Fungicide', 'dosage': '0.5g/liter', 'frequency': 'Every 5 days'}
+                    ]
+                };
+                const managementStrategies = {
+                    'Tomato_Bacterial_spot': [
+                        'Remove infected plant material',
+                        'Use drip irrigation to avoid leaf wetness',
+                        'Apply copper-based sprays preventatively',
+                        'Practice strict sanitation'
+                    ],
+                    'Tomato_Late_blight': [
+                        'Destroy infected plants completely',
+                        'Use resistant varieties next season',
+                        'Apply systemic fungicides',
+                        'Avoid overhead irrigation'
+                    ],
+                    'Tomato_Septoria_leaf_spot': [
+                        'Remove infected leaves immediately',
+                        'Improve air circulation around plants',
+                        'Water at base to avoid wetting leaves',
+                        'Apply fungicide preventatively'
+                    ],
+                    'Potato_Early_blight': [
+                        'Remove infected foliage',
+                        'Practice crop rotation',
+                        'Use certified seed potatoes',
+                        'Apply protective fungicides'
+                    ],
+                    'Potato_Late_blight': [
+                        'Destroy all infected plants',
+                        'Harvest early if infection is severe',
+                        'Store potatoes in cool, dry conditions',
+                        'Use resistant varieties next season'
+                    ]
+                };
+                
+                const randomDisease = diseases[Math.floor(Math.random() * diseases.length)];
+                const randomConfidence = Math.floor(Math.random() * 30) + 70; // 70-100%
+                
+                // Update prediction text
+                document.getElementById('prediction-text').textContent = diseaseNames[randomDisease] || randomDisease;
+                document.getElementById('confidence-text').textContent = `${randomConfidence}%`;
+                
+                // Update top predictions
+                const topPredictionsList = document.getElementById('top-predictions-list');
+                topPredictionsList.innerHTML = '';
+                
+                const topPredictions = [
+                    {class: randomDisease, confidence: randomConfidence},
+                    {class: diseases[(diseases.indexOf(randomDisease) + 1) % diseases.length], confidence: Math.floor(Math.random() * 15) + 5},
+                    {class: diseases[(diseases.indexOf(randomDisease) + 2) % diseases.length], confidence: Math.floor(Math.random() * 10) + 1}
+                ];
+                
+                topPredictions.forEach(pred => {
+                    const predItem = document.createElement('div');
+                    predItem.className = 'prediction-item';
+                    predItem.textContent = `${diseaseNames[pred.class] || pred.class}: ${pred.confidence}%`;
+                    topPredictionsList.appendChild(predItem);
+                });
+                
+                // Update disease info
+                const diseaseInfoElement = document.getElementById('disease-info');
+                diseaseInfoElement.innerHTML = `
+                    <p><strong>Description:</strong> ${diseaseInfo[randomDisease].description}</p>
+                    <p><strong>Symptoms:</strong> ${diseaseInfo[randomDisease].symptoms}</p>
+                    <p><strong>Conditions:</strong> ${diseaseInfo[randomDisease].conditions}</p>
+                    <p><strong>Impact:</strong> ${diseaseInfo[randomDisease].impact}</p>
+                `;
+                
+                // Update pesticides info
+                const pesticidesInfo = document.getElementById('pesticides-info');
+                pesticidesInfo.innerHTML = '';
+                
+                pesticides[randomDisease].forEach(pesticide => {
+                    const pesticideItem = document.createElement('div');
+                    pesticideItem.className = 'pesticide-item';
+                    pesticideItem.innerHTML = `
+                        <strong>${pesticide.name}</strong> (${pesticide.type}) - ${pesticide.dosage}, ${pesticide.frequency}
+                    `;
+                    pesticidesInfo.appendChild(pesticideItem);
+                });
+                
+                // Update management strategy
+                const managementInfo = document.getElementById('management-info');
+                managementInfo.innerHTML = '';
+                
+                managementStrategies[randomDisease].forEach(strategy => {
+                    const li = document.createElement('li');
+                    li.textContent = strategy;
+                    managementInfo.appendChild(li);
+                });
+                
+                // Update weather info (randomized)
+                const weatherInfo = document.getElementById('weather-info');
+                weatherInfo.innerHTML = `
+                    <p><strong>Temperature:</strong> ${Math.floor(Math.random() * 15) + 20}°C</p>
+                    <p><strong>Humidity:</strong> ${Math.floor(Math.random() * 50) + 40}%</p>
+                    <p><strong>Rainfall:</strong> ${Math.floor(Math.random() * 20)}mm</p>
+                    <p><strong>Wind Speed:</strong> ${Math.floor(Math.random() * 20) + 5} km/h</p>
+                    <p><strong>Condition:</strong> ${['Sunny', 'Partly Cloudy', 'Cloudy', 'Light Rain'][Math.floor(Math.random() * 4)]}</p>
+                    <p><strong>Forecast:</strong> ${Math.random() > 0.5 ? 'Favorable for disease spread' : 'Unfavorable for disease spread'}</p>
+                `;
+            }
+            
+            // Generate batch results
+            function generateBatchResults() {
+                batchResultsContainer.innerHTML = '';
+                
+                const statuses = ['Healthy', 'Tomato_Bacterial_spot', 'Tomato_Late_blight', 'Tomato_Septoria_leaf_spot'];
+                const plants = ['Tomato', 'Corn', 'Potato', 'Wheat'];
+                
+                for (let i = 1; i <= 4; i++) {
+                    const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+                    const randomPlant = plants[Math.floor(Math.random() * plants.length)];
+                    const randomConfidence = Math.floor(Math.random() * 30) + 70;
+                    
+                    const batchItem = document.createElement('div');
+                    batchItem.className = 'batch-item';
+                    batchItem.innerHTML = `
+                        <img src="https://via.placeholder.com/150?text=Plant+${i}" alt="Plant ${i}">
+                        <p>${randomPlant}</p>
+                        <p class="${randomStatus === 'Healthy' ? 'status-healthy' : 'status-disease'}">${randomStatus}</p>
+                        <p>Confidence: ${randomConfidence}%</p>
+                    `;
+                    
+                    batchResultsContainer.appendChild(batchItem);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

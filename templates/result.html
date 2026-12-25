@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Prediction Result{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-hero {
+        border-radius:12px; padding:24px 28px; margin-bottom:22px;
+        display:flex; align-items:center; gap:20px;
+    }
+    .result-hero.disease  { background:linear-gradient(135deg,#ffebee,#ffcdd2); border-left:5px solid #e53935; }
+    .result-hero.healthy  { background:linear-gradient(135deg,#e8f5e9,#c8e6c9); border-left:5px solid #43a047; }
+    .result-hero .rh-icon { font-size:52px; }
+    .result-hero h2       { font-size:22px; margin-bottom:4px; }
+    .result-hero .conf    { font-size:15px; color:#555; }
+    .result-hero .badge   {
+        display:inline-block; border-radius:20px; padding:5px 18px;
+        font-size:13px; font-weight:700; margin-top:8px;
+    }
+    .badge-disease { background:#e53935; color:white; }
+    .badge-healthy { background:#43a047; color:white; }
+
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    @media(max-width:700px){ .two-col{ grid-template-columns:1fr; } }
+
+    .info-card { background:white; border-radius:10px; padding:20px;
+                 box-shadow:0 2px 8px rgba(0,0,0,.07); margin-bottom:18px; }
+    .info-card h3 { color:#2e7d32; font-size:15px; margin-bottom:14px;
+                    padding-bottom:8px; border-bottom:1px solid #e8f5e9;
+                    display:flex; align-items:center; gap:8px; }
+    .info-card p  { font-size:14px; color:#444; margin-bottom:8px; line-height:1.6; }
+    .info-card p strong { color:#333; min-width:120px; display:inline-block; }
+
+    .pred-bar { margin-bottom:10px; }
+    .pred-bar .pb-label { display:flex; justify-content:space-between;
+                          font-size:13px; color:#444; margin-bottom:4px; }
+    .pb-track { height:10px; background:#e0e0e0; border-radius:6px; overflow:hidden; }
+    .pb-fill  { height:100%; background:linear-gradient(90deg,#43a047,#a5d6a7); border-radius:6px; }
+
+    .pesticide-row { display:flex; justify-content:space-between; align-items:center;
+                     padding:10px 0; border-bottom:1px solid #f0f0f0; font-size:14px; }
+    .pesticide-row:last-child { border-bottom:none; }
+    .pesticide-row .pname { font-weight:600; color:#2e7d32; }
+    .pesticide-row .ptype { background:#e8f5e9; color:#2e7d32; border-radius:12px;
+                            padding:2px 10px; font-size:12px; }
+
+    .strat-list { list-style:none; }
+    .strat-list li { padding:7px 0; border-bottom:1px solid #f5f5f5; font-size:14px;
+                     color:#444; display:flex; align-items:flex-start; gap:8px; }
+    .strat-list li:last-child { border-bottom:none; }
+    .strat-list li::before { content:"✓"; color:#43a047; font-weight:700; flex-shrink:0; }
+
+    .weather-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .w-item { background:#f9fbe7; border-radius:8px; padding:10px 14px; }
+    .w-item .wl { font-size:11px; color:#888; text-transform:uppercase; letter-spacing:.5px; }
+    .w-item .wv { font-size:16px; font-weight:700; color:#2e7d32; margin-top:2px; }
+
+    .crop-img { width:100%; max-height:260px; object-fit:cover; border-radius:10px; margin-bottom:14px; }
+
+    .action-row { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <i class="fas fa-flask ph-icon"></i>
+    <div>
+        <h1>Prediction Result</h1>
+        <p>Detailed disease analysis and treatment recommendations</p>
+    </div>
+</div>
+
+{% set r = result %}
+{% set is_healthy = 'healthy' in r.disease_name.lower() %}
+
+<!-- Hero result banner -->
+<div class="result-hero {{ 'healthy' if is_healthy else 'disease' }}">
+    <div class="rh-icon">{{ '🌿' if is_healthy else '🦠' }}</div>
+    <div>
+        <h2>{{ r.disease_name.replace('_', ' ') }}</h2>
+        <div class="conf">Confidence: <strong>{{ "%.1f"|format(r.confidence * 100) }}%</strong></div>
+        <span class="badge {{ 'badge-healthy' if is_healthy else 'badge-disease' }}">
+            {{ '✓ Healthy Plant' if is_healthy else '⚠ Disease Detected' }}
+        </span>
+    </div>
+</div>
+
+<div class="two-col">
+    <!-- Left column -->
+    <div>
+        {% if image_url %}
+        <div class="info-card">
+            <h3><i class="fas fa-image"></i> Uploaded Image</h3>
+            <img class="crop-img" src="{{ image_url }}" alt="uploaded crop">
+        </div>
+        {% endif %}
+
+        <!-- Top predictions bar chart -->
+        <div class="info-card">
+            <h3><i class="fas fa-chart-bar"></i> Top Predictions</h3>
+            {% for pred in top_predictions %}
+            {% set pct = pred.confidence.replace('%','') | float %}
+            <div class="pred-bar">
+                <div class="pb-label">
+                    <span>{{ pred.class.replace('_',' ') }}</span>
+                    <span><strong>{{ pred.confidence }}</strong></span>
+                </div>
+                <div class="pb-track"><div class="pb-fill" style="width:{{ pct }}%"></div></div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Disease info -->
+        <div class="info-card">
+            <h3><i class="fas fa-info-circle"></i> Disease Information</h3>
+            <p><strong>Description:</strong> {{ r.disease_info.description }}</p>
+            <p><strong>Symptoms:</strong> {{ r.disease_info.symptoms }}</p>
+            <p><strong>Conditions:</strong> {{ r.disease_info.conditions }}</p>
+            <p><strong>Impact:</strong> {{ r.disease_info.impact }}</p>
+        </div>
+
+        <!-- Weather -->
+        <div class="info-card">
+            <h3><i class="fas fa-cloud-sun"></i> Current Weather Conditions</h3>
+            <div class="weather-grid">
+                <div class="w-item"><div class="wl">Temperature</div><div class="wv">{{ r.weather_conditions.temperature }}</div></div>
+                <div class="w-item"><div class="wl">Humidity</div><div class="wv">{{ r.weather_conditions.humidity }}</div></div>
+                <div class="w-item"><div class="wl">Rainfall</div><div class="wv">{{ r.weather_conditions.rainfall }}</div></div>
+                <div class="w-item"><div class="wl">Wind Speed</div><div class="wv">{{ r.weather_conditions.wind_speed }}</div></div>
+            </div>
+            <p style="margin-top:12px;font-size:13px;">
+                <strong>Condition:</strong> {{ r.weather_conditions.condition }} &nbsp;|&nbsp;
+                <strong>Forecast:</strong>
+                <span style="color:{{ '#c62828' if 'Favorable' in r.weather_conditions.forecast else '#2e7d32' }}">
+                    {{ r.weather_conditions.forecast }}
+                </span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Right column -->
+    <div>
+        <!-- Pesticides -->
+        <div class="info-card">
+            <h3><i class="fas fa-flask"></i> Recommended Pesticides / Treatment</h3>
+            {% if is_healthy %}
+                <p style="color:#2e7d32"><i class="fas fa-check-circle"></i> No pesticides needed — plant is healthy!</p>
+            {% else %}
+                {% for p in r.recommended_pesticides %}
+                <div class="pesticide-row">
+                    <div>
+                        <div class="pname">{{ p.name }}</div>
+                        <div style="font-size:12px;color:#666;margin-top:2px">{{ p.dosage }} &nbsp;·&nbsp; {{ p.frequency }}</div>
+                    </div>
+                    <span class="ptype">{{ p.type }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- Management strategy -->
+        <div class="info-card">
+            <h3><i class="fas fa-tasks"></i> Management Strategy</h3>
+            <ul class="strat-list">
+                {% for s in r.management_strategy %}
+                <li>{{ s }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Prevention tips -->
+        <div class="info-card">
+            <h3><i class="fas fa-shield-alt"></i> Prevention Tips</h3>
+            <ul class="strat-list">
+                {% for t in r.prevention_tips %}
+                <li>{{ t }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Action buttons -->
+<div class="action-row">
+    <a href="{{ url_for('single_predict') }}" class="btn">
+        <i class="fas fa-redo"></i> Analyse Another Image
+    </a>
+    <a href="{{ url_for('batch_predict') }}" class="btn btn-secondary">
+        <i class="fas fa-th-large"></i> Try Batch Prediction
+    </a>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+        <i class="fas fa-home"></i> Back to Home
+    </a>
+</div>
+{% endblock %}

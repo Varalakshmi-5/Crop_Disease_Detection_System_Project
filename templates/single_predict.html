@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Single Crop Prediction{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tips { display:flex; gap:16px; flex-wrap:wrap; margin-top:22px; }
+    .tip  { flex:1; min-width:160px; background:#f9fbe7; border-radius:9px;
+            padding:14px 16px; border-left:3px solid #81c784; }
+    .tip i { color:#4caf50; margin-right:6px; }
+    .tip p { font-size:13px; color:#555; margin-top:4px; }
+    .tip strong { font-size:14px; color:#333; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <i class="fas fa-leaf ph-icon"></i>
+    <div>
+        <h1>Single Crop Prediction</h1>
+        <p>Upload a single plant leaf image to detect disease and receive a full treatment report</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2><i class="fas fa-cloud-upload-alt"></i> Upload Plant Image</h2>
+
+    <form id="predict-form" method="POST" action="{{ url_for('do_predict') }}" enctype="multipart/form-data">
+        <div class="upload-area" id="upload-area">
+            <div class="ua-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+            <p>Drag & drop your plant image here, or click to browse</p>
+            <input type="file" id="file-input" name="file" accept="image/*" required>
+            <label for="file-input"><i class="fas fa-folder-open"></i> Choose Image</label>
+            <div class="file-preview" id="file-preview"></div>
+        </div>
+
+        <div id="file-name" style="margin-top:10px;font-size:14px;color:#555;display:none;">
+            <i class="fas fa-image" style="color:#4caf50"></i> <span id="fname"></span>
+        </div>
+
+        <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+            <button type="submit" class="btn" id="submit-btn">
+                <i class="fas fa-search"></i> Detect Disease & Generate Report
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </form>
+
+    <div class="spinner-wrap" id="spinner">
+        <div class="spinner"></div>
+        <p style="color:#555">Analysing image… please wait</p>
+    </div>
+</div>
+
+<div class="tips">
+    <div class="tip">
+        <i class="fas fa-sun"></i><strong>Good Lighting</strong>
+        <p>Take photos in natural daylight for clearest results.</p>
+    </div>
+    <div class="tip">
+        <i class="fas fa-expand"></i><strong>Close-Up Shot</strong>
+        <p>Focus closely on the affected leaf area.</p>
+    </div>
+    <div class="tip">
+        <i class="fas fa-image"></i><strong>Supported Formats</strong>
+        <p>JPG, PNG, BMP, GIF — max 16 MB.</p>
+    </div>
+    <div class="tip">
+        <i class="fas fa-leaf"></i><strong>Supported Crops</strong>
+        <p>Tomato, Potato, Bell Pepper.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const input   = document.getElementById('file-input');
+const area    = document.getElementById('upload-area');
+const preview = document.getElementById('file-preview');
+const nameBox = document.getElementById('file-name');
+const fname   = document.getElementById('fname');
+const form    = document.getElementById('predict-form');
+const spinner = document.getElementById('spinner');
+const btn     = document.getElementById('submit-btn');
+
+function showPreview(file) {
+    if (!file) return;
+    fname.textContent = file.name;
+    nameBox.style.display = 'block';
+    const reader = new FileReader();
+    reader.onload = e => {
+        preview.innerHTML = `<img src="${e.target.result}" alt="preview">`;
+    };
+    reader.readAsDataURL(file);
+}
+
+input.addEventListener('change', () => showPreview(input.files[0]));
+
+['dragover','dragenter'].forEach(ev => area.addEventListener(ev, e => {
+    e.preventDefault(); area.classList.add('drag-over');
+}));
+['dragleave','drop'].forEach(ev => area.addEventListener(ev, () => area.classList.remove('drag-over')));
+area.addEventListener('drop', e => {
+    e.preventDefault();
+    if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; showPreview(input.files[0]); }
+});
+
+form.addEventListener('submit', e => {
+    if (!input.files.length) { e.preventDefault(); return; }
+    btn.disabled = true;
+    form.style.display = 'none';
+    spinner.style.display = 'block';
+});
+</script>
+{% endblock %}

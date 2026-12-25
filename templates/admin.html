@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Crop Health Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; }
+        body { background:#f4f6f8; min-height:100vh; }
+
+        .topbar {
+            background:linear-gradient(90deg,#1b5e20 0%,#2e7d32 100%);
+            color:white; padding:14px 30px;
+            display:flex; justify-content:space-between; align-items:center;
+        }
+        .topbar .brand { font-size:18px; font-weight:700; display:flex; align-items:center; gap:10px; }
+        .topbar .nav-links { display:flex; gap:15px; font-size:14px; }
+        .topbar a { color:white; text-decoration:none; background:rgba(255,255,255,.15);
+                    padding:7px 16px; border-radius:6px; transition:background .3s; }
+        .topbar a:hover { background:rgba(255,255,255,.3); }
+
+        .page-header {
+            background:white; border-bottom:1px solid #e0e0e0;
+            padding:24px 30px; display:flex; justify-content:space-between; align-items:center;
+        }
+        .page-header h1 { font-size:24px; color:#1b5e20; display:flex; align-items:center; gap:10px; }
+        .badge { background:#2e7d32; color:white; border-radius:20px; padding:4px 14px; font-size:13px; font-weight:600; }
+
+        .container { max-width:1100px; margin:0 auto; padding:30px 20px; }
+
+        /* Stats cards */
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; margin-bottom:30px; }
+        .stat-card {
+            background:white; border-radius:12px; padding:22px 24px;
+            box-shadow:0 2px 8px rgba(0,0,0,.07); display:flex; align-items:center; gap:18px;
+        }
+        .stat-icon { width:52px; height:52px; border-radius:10px; display:flex; align-items:center;
+                     justify-content:center; font-size:22px; color:white; flex-shrink:0; }
+        .stat-icon.green  { background:linear-gradient(135deg,#43a047,#2e7d32); }
+        .stat-icon.blue   { background:linear-gradient(135deg,#1e88e5,#1565c0); }
+        .stat-icon.orange { background:linear-gradient(135deg,#fb8c00,#e65100); }
+        .stat-label { font-size:13px; color:#888; margin-bottom:4px; }
+        .stat-value { font-size:26px; font-weight:700; color:#222; }
+
+        /* Table */
+        .table-card { background:white; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.07); overflow:hidden; }
+        .table-card-header { padding:18px 24px; border-bottom:1px solid #f0f0f0; display:flex; align-items:center; gap:10px; }
+        .table-card-header h2 { font-size:17px; color:#333; }
+
+        table { width:100%; border-collapse:collapse; }
+        thead { background:#f9fbe7; }
+        th { padding:13px 18px; text-align:left; font-size:13px; font-weight:700;
+             color:#558b2f; text-transform:uppercase; letter-spacing:.5px; }
+        td { padding:13px 18px; border-top:1px solid #f0f0f0; font-size:14px; color:#444; }
+        tr:hover td { background:#f9fbe7; }
+
+        .admin-tag { background:#e8f5e9; color:#2e7d32; border-radius:20px;
+                     padding:3px 11px; font-size:12px; font-weight:600; }
+        .user-tag  { background:#f3f4f6; color:#666; border-radius:20px;
+                     padding:3px 11px; font-size:12px; }
+
+        .btn-delete {
+            background:#ffebee; color:#c62828; border:none; padding:6px 14px;
+            border-radius:6px; cursor:pointer; font-size:13px; transition:background .3s;
+        }
+        .btn-delete:hover { background:#ffcdd2; }
+
+        .empty { text-align:center; padding:40px; color:#aaa; }
+
+        .alert { padding:12px 18px; border-radius:8px; margin-bottom:20px; font-size:14px; display:flex; align-items:center; gap:10px; }
+        .alert-error   { background:#ffebee; color:#c62828; }
+        .alert-success { background:#e8f5e9; color:#2e7d32; }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand"><i class="fas fa-seedling"></i> Crop Health Analysis</div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Home</a>
+        <a href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</div>
+
+<div class="page-header">
+    <h1><i class="fas fa-shield-alt"></i> Admin Dashboard</h1>
+    <span class="badge">{{ users | length }} user{{ 's' if users | length != 1 }}</span>
+</div>
+
+<div class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+                    <i class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' }}"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-users"></i></div>
+            <div>
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value">{{ users | length }}</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-user-check"></i></div>
+            <div>
+                <div class="stat-label">Active (logged in)</div>
+                <div class="stat-value">{{ users | selectattr('last_login') | list | length }}</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="fas fa-user-clock"></i></div>
+            <div>
+                <div class="stat-label">Never Logged In</div>
+                <div class="stat-value">{{ users | rejectattr('last_login') | list | length }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users table -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <i class="fas fa-table" style="color:#558b2f"></i>
+            <h2>Registered Users</h2>
+        </div>
+
+        {% if users %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Registered</th>
+                    <th>Last Login</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td><i class="fas fa-user" style="color:#aaa;margin-right:6px"></i>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        {% if user.id == 1 %}
+                            <span class="admin-tag"><i class="fas fa-crown"></i> Admin</span>
+                        {% else %}
+                            <span class="user-tag">User</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.created_at or '—' }}</td>
+                    <td>{{ user.last_login or 'Never' }}</td>
+                    <td>
+                        {% if user.id != 1 %}
+                        <form method="POST" action="{{ url_for('auth.admin_delete_user', user_id=user.id) }}"
+                              onsubmit="return confirm('Delete user {{ user.username }}?')">
+                            <button type="submit" class="btn-delete"><i class="fas fa-trash"></i> Delete</button>
+                        </form>
+                        {% else %}
+                            <span style="color:#ccc;font-size:13px">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <div class="empty"><i class="fas fa-users" style="font-size:36px;margin-bottom:10px;display:block"></i>No users yet.</div>
+        {% endif %}
+    </div>
+
+</div>
+</body>
+</html>

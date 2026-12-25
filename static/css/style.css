@@ -1,0 +1,119 @@
+body {
+    background-color: #f8f9fa;
+}
+
+.card {
+    border: none;
+    border-radius: 15px;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+#resultImage {
+    max-height: 300px;
+    object-fit: cover;
+}
+
+.prediction-item {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+.prediction-item:last-child {
+    border-bottom: none;
+}
+
+.batch-result {
+    margin-bottom: 15px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+}
+.batch-result {
+    margin-bottom: 15px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    border-left: 4px solid #007bff;
+}
+
+.batch-result.alert-warning {
+    border-left-color: #ffc107;
+}
+
+.batch-result img {
+    max-height: 150px;
+    object-fit: cover;
+}
+
+#batchResultContainer {
+    margin-top: 20px;
+}
+
+.prediction-item {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+    font-size: 0.9rem;
+}
+
+.prediction-item:last-child {
+    border-bottom: none;
+}
+
+/* Loading animation */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.loading-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.batch-result {
+    margin-bottom: 15px;
+    border-left: 4px solid #007bff;
+}
+
+.batch-result.alert-warning {
+    border-left-color: #ffc107;
+}
+
+.prediction-item {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+    font-size: 0.9rem;
+}
+
+.prediction-item:last-child {
+    border-bottom: none;
+}
+
+#resultContainer, #batchResultContainer {
+    display: none;
+}
